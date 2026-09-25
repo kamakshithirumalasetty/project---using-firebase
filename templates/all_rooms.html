@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Rooms - Hostel Booking System</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(120deg, #e0e7ff 0%, #f0fdfa 100%);
+        }
+        .gradient-anim {
+            background: linear-gradient(90deg, #2563eb, #38bdf8, #a7f3d0, #f472b6);
+            background-size: 200% 200%;
+            animation: gradientMove 6s ease-in-out infinite;
+        }
+        @keyframes gradientMove {
+            0% {background-position: 0% 50%;}
+            50% {background-position: 100% 50%;}
+            100% {background-position: 0% 50%;}
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+    <div class="absolute inset-0 gradient-anim opacity-30 pointer-events-none"></div>
+    <div class="flex flex-1 min-h-screen relative z-10">
+        <aside class="w-64 bg-white bg-opacity-70 shadow-lg flex flex-col py-8 px-4 min-h-screen">
+            <div class="text-2xl font-bold text-blue-700 mb-8">Admin Panel</div>
+            <nav class="flex flex-col gap-4">
+                <a href="/users" class="py-2 px-4 rounded-lg hover:bg-blue-50 text-blue-700 font-medium">Users</a>
+                <a href="/all_rooms" class="py-2 px-4 rounded-lg bg-blue-100 text-blue-700 font-medium">All Rooms</a>
+                <a href="/booking_requests" class="py-2 px-4 rounded-lg hover:bg-blue-50 text-blue-700 font-medium">Booking Requests</a>
+                <a href="/logout" class="py-2 px-4 rounded-lg bg-red-50 text-red-600 font-medium mt-8">Logout</a>
+            </nav>
+        </aside>
+        <main class="flex-1 flex flex-col items-center justify-start p-4 md:p-10">
+            <h2 class="text-4xl font-extrabold mb-6 text-gray-900 drop-shadow-lg text-center">All Rooms</h2>
+            <form method="POST" class="flex flex-col md:flex-row md:items-end gap-6 w-full max-w-6xl mb-8 bg-white bg-opacity-60 border border-gray-200 p-6 rounded-xl">
+                <div>
+                    <label class="block text-gray-700 mb-1 font-medium" for="number">Room Number</label>
+                    <input required type="text" id="number" name="number" class="px-4 py-2 rounded-lg border border-gray-200 focus:ring-2 focus:ring-blue-200 focus:border-blue-400 outline-none bg-white bg-opacity-80 text-base transition" placeholder="101">
+                </div>
+                <div>
+                    <label class="block text-gray-700 mb-1 font-medium" for="floor">Floor</label>
+                    <input required type="text" id="floor" name="floor" class="px-4 py-2 rounded-lg border border-gray-200 focus:ring-2 focus:ring-blue-200 focus:border-blue-400 outline-none bg-white bg-opacity-80 text-base transition" placeholder="1">
+                </div>
+                <div>
+                    <label class="block text-gray-700 mb-1 font-medium" for="sharing">Sharing</label>
+                    <select required id="sharing" name="sharing" class="px-4 py-2 rounded-lg border border-gray-200 focus:ring-2 focus:ring-blue-200 focus:border-blue-400 outline-none bg-white bg-opacity-80 text-base transition">
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                    </select>
+                </div>
+                <button type="submit" class="px-6 py-2 bg-blue-600 text-white font-bold rounded-full shadow hover:bg-blue-700 transition-all">Add Room</button>
+            </form>
+            <div class="w-full max-w-6xl bg-white bg-opacity-60 border border-gray-200 p-6 rounded-xl">
+                <div class="overflow-x-auto">
+                    <table class="min-w-full text-left">
+                        <thead>
+                            <tr>
+                                <th class="py-2 px-4">Number</th>
+                                <th class="py-2 px-4">Floor</th>
+                                <th class="py-2 px-4">Sharing</th>
+                                <th class="py-2 px-4">Members</th>
+                                <th class="py-2 px-4">Empty Beds</th>
+                                <th class="py-2 px-4">Status</th>
+                                <th class="py-2 px-4">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for room in rooms %}
+                            <tr class="border-t">
+                                <td class="py-2 px-4">{{ room.number }}</td>
+                                <td class="py-2 px-4">{{ room.floor }}</td>
+                                <td class="py-2 px-4">{{ room.sharing }}</td>
+                                <td class="py-2 px-4">{{ room.members if room.members is defined else 0 }}</td>
+                                <td class="py-2 px-4">{{ (room.sharing|int - (room.members if room.members is defined else 0)) }}</td>
+                                <td class="py-2 px-4">
+                                    {% if room.members is defined and room.members|int >= room.sharing|int %}
+                                        <span class="text-red-600 font-semibold">Room Full</span>
+                                    {% else %}
+                                        <span class="text-green-700 font-medium">Available</span>
+                                    {% endif %}
+                                </td>
+                                <td class="py-2 px-4">
+                                    <a href="/delete_room/{{ room.id }}" class="text-red-600 hover:underline font-medium">Delete</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html> 
